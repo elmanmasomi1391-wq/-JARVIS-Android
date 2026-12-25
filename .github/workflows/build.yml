@@ -27,12 +27,17 @@ jobs:
           gradle-version: '8.7'
 
       - name: Extract Android project
+        shell: bash
         run: |
           mkdir -p extracted
           unzip -q JARVIS_Android_Starter.zip -d extracted
-          PROJECT_DIR="$(find extracted -type f \\( -name settings.gradle -o -name settings.gradle.kts \\) -print -quit | xargs -r dirname)"
+          PROJECT_DIR="$(find extracted -type f -name settings.gradle -print -quit | xargs -r dirname)"
+          if [ -z "$PROJECT_DIR" ]; then
+            PROJECT_DIR="$(find extracted -type f -name settings.gradle.kts -print -quit | xargs -r dirname)"
+          fi
           if [ -z "$PROJECT_DIR" ]; then
             echo "Could not find settings.gradle in the uploaded ZIP"
+            find extracted -maxdepth 4 -type f | head -80
             exit 1
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
